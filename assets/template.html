@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recherche Ouedkniss</title>
+<style>
+:root{
+  --bg:#f3f4f7;--panel:#fff;--ink:#141824;--ink2:#3d4456;--mute:#7a8194;--line:#e6e8ee;
+  --brand:#1f3a8a;--brand2:#2f55d4;--soft:#eef2ff;
+  --ok:#0f7b4f;--okbg:#e5f6ee;--warn:#a15c07;--warnbg:#fff4e0;--fav:#c2410c;--favbg:#fff1e8;
+  --vis:#6d28d9;--visbg:#f1eaff;--out:#9aa0ad;--outbg:#f0f1f4;
+  --r:14px;--shadow:0 1px 2px rgba(20,24,36,.05),0 4px 14px rgba(20,24,36,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.hero{background:linear-gradient(135deg,#14244f 0%,#1f3a8a 55%,#2f55d4 100%);color:#fff;padding:26px 28px 70px}
+.hero .wrap{max-width:1360px;margin:0 auto}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;font-weight:600}
+.hero h1{margin:6px 0 8px;font-size:26px;font-weight:750;letter-spacing:-.01em}
+.crit{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.crit span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:4px 10px;border-radius:999px;font-size:12.5px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;max-width:1360px;margin:-48px auto 0;padding:0 28px;position:relative}
+.kpi{background:var(--panel);border-radius:var(--r);box-shadow:var(--shadow);padding:12px 14px}
+.kpi .v{font-size:22px;font-weight:750;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--mute);font-size:12px}
+.toolbar{position:sticky;top:0;z-index:20;max-width:1360px;margin:16px auto 0;padding:0 28px}
+.tb{background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tb input,.tb select{height:36px;padding:0 10px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff;color:var(--ink)}
+.tb input:focus,.tb select:focus{outline:2px solid var(--soft);border-color:var(--brand2)}
+.tb input[type=search]{flex:1;min-width:220px}
+.tb input[type=number]{width:132px}
+.tb .sp{flex:1}
+.btn{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit;font-weight:600;color:var(--ink2);cursor:pointer}
+.btn:hover{background:#f7f8fb}
+.btn.primary{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.btn.primary:hover{background:var(--brand)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{height:34px;border:0;background:#fff;padding:0 11px;font:inherit;font-size:13px;color:var(--ink2);cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--soft);color:var(--brand);font-weight:650}
+.count{max-width:1360px;margin:14px auto 0;padding:0 28px;color:var(--mute);font-size:13px}
+main{max-width:1360px;margin:8px auto 40px;padding:0 28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{background:var(--panel);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;border:1px solid transparent;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(20,24,36,.06),0 12px 28px rgba(20,24,36,.10)}
+.card.fav{border-color:#fdba74}
+.card.out{opacity:.5;filter:grayscale(.6)}
+.media{position:relative;aspect-ratio:16/10;background:#dfe3ea center/cover no-repeat;display:block}
+.media .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:13px;background:repeating-linear-gradient(45deg,#e8ebf1,#e8ebf1 10px,#e1e5ec 10px,#e1e5ec 20px)}
+.media::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(transparent,rgba(10,14,25,.72))}
+.tag{position:absolute;top:10px;z-index:2;font-size:11.5px;font-weight:650;padding:3px 9px;border-radius:999px}
+.tag.type{left:10px;background:rgba(255,255,255,.92);color:var(--ink2)}
+.tag.verify{right:10px;background:var(--warnbg);color:var(--warn)}
+.tag.favtag{right:10px;background:var(--favbg);color:var(--fav)}
+.ov{position:absolute;left:12px;right:12px;bottom:10px;z-index:2;color:#fff;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.ov .price{font-size:21px;font-weight:780;letter-spacing:-.01em;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.ov .price small{display:block;font-size:11.5px;font-weight:500;opacity:.85}
+.ov .surf{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:3px 8px;font-weight:650;font-size:13px;white-space:nowrap}
+.body{padding:12px 14px 10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.loc{font-weight:680;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.loc .ar{font-weight:500;color:var(--mute);direction:rtl}
+.facts{display:flex;flex-wrap:wrap;gap:6px}
+.fact{background:#f4f5f8;border-radius:7px;padding:2px 8px;font-size:12.5px;color:var(--ink2)}
+.fact b{font-weight:650;color:var(--ink)}
+.seller{color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flags{font-size:12px;color:var(--warn);background:var(--warnbg);border-radius:7px;padding:4px 8px}
+.open{margin-top:auto;font-size:13px;font-weight:600;color:var(--brand2);text-decoration:none}
+.open:hover{text-decoration:underline}
+.track{border-top:1px solid var(--line);padding:10px 14px 12px;background:#fafbfd;display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;font-weight:600;color:var(--ink2);background:#fff;cursor:pointer;user-select:none;transition:background .12s}
+.chip span::before{content:"";width:8px;height:8px;border-radius:50%;background:#d3d7e0}
+.chip input:checked+span{border-color:transparent}
+.chip input:focus-visible+span{outline:2px solid var(--brand2)}
+.chip.contacted input:checked+span{background:var(--soft);color:var(--brand)}.chip.contacted input:checked+span::before{background:var(--brand2)}
+.chip.replied input:checked+span{background:var(--okbg);color:var(--ok)}.chip.replied input:checked+span::before{background:var(--ok)}
+.chip.fav input:checked+span{background:var(--favbg);color:var(--fav)}.chip.fav input:checked+span::before{background:var(--fav)}
+.chip.visited input:checked+span{background:var(--visbg);color:var(--vis)}.chip.visited input:checked+span::before{background:var(--vis)}
+.chip.out input:checked+span{background:var(--outbg);color:#555c6b}.chip.out input:checked+span::before{background:var(--out)}
+.track textarea{width:100%;min-height:40px;resize:vertical;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font:inherit;font-size:13px;background:#fff}
+.track textarea:focus{outline:2px solid var(--soft);border-color:var(--brand2)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:60px 0}
+footer{max-width:1360px;margin:0 auto 30px;padding:0 28px;color:var(--mute);font-size:12px}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(3,1fr)}.hero{padding:20px 16px 64px}.kpis,.toolbar,main,.count,footer{padding-left:14px;padding-right:14px}.tb input[type=number]{width:calc(50% - 4px)}}
+</style>
+</head>
+<body>
+<section class="hero"><div class="wrap">
+  <div class="eyebrow">Recherche Ouedkniss</div>
+  <h1 id="title"></h1>
+  <div id="sub" style="opacity:.8;font-size:13px"></div>
+  <div class="crit" id="crit"></div>
+</div></section>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="toolbar"><div class="tb">
+  <input type="search" id="q" placeholder="Rechercher : commune, agence, n° d'annonce, notes…">
+  <select id="commune"><option value="">Toutes les communes</option></select>
+  <input type="number" id="pmin" placeholder="Prix min (DA)" step="10000">
+  <input type="number" id="pmax" placeholder="Prix max (DA)" step="10000">
+  <input type="number" id="smin" placeholder="Surface min (m²)" step="10">
+  <select id="sort">
+    <option value="price-asc">Prix croissant</option>
+    <option value="price-desc">Prix décroissant</option>
+    <option value="surface-desc">Surface décroissante</option>
+    <option value="surface-asc">Surface croissante</option>
+    <option value="pm2-asc">Prix/m² croissant</option>
+    <option value="recent">Plus récents</option>
+  </select>
+  <div class="seg" id="seg">
+    <button data-s="" class="on">Tous</button>
+    <button data-s="notcontacted">À contacter</button>
+    <button data-s="contacted">Contactés</button>
+    <button data-s="fav">Favoris</button>
+    <button data-s="visited">Visités</button>
+    <button data-s="verify">À vérifier</button>
+    <button data-s="hideout">Sans écartés</button>
+  </div>
+  <span class="sp"></span>
+  <button class="btn" id="reset">Réinitialiser</button>
+  <button class="btn primary" id="csv">Exporter CSV</button>
+</div></div>
+
+<div class="count" id="count"></div>
+<main id="grid"></main>
+<footer id="foot"></footer>
+
+<script>
+const DATA = /*__DATA__*/null;
+const KEY = 'ouedkniss-suivi-' + (DATA.key || 'default');
+const STATUS = [['contacted','Contacté'],['replied','A répondu'],['fav','Favori'],['visited','Visité'],['out','Écarté']];
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const st = id => state[id] || (state[id] = {});
+const fmt = n => n == null ? '—' : Math.round(n).toLocaleString('fr-FR').replace(/[  ]/g,' ');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+let statusFilter = '';
+
+document.title = DATA.title;
+$('title').textContent = DATA.title;
+$('sub').textContent = `Relevé du ${DATA.generated} · ${DATA.count} annonces · source ouedkniss.com`;
+$('crit').innerHTML = (DATA.criteria || []).map(c => `<span>${esc(c)}</span>`).join('');
+$('foot').textContent = `Les cases et les notes sont enregistrées dans ce navigateur. Photos et liens chargés depuis Ouedkniss. ${DATA.note || ''}`;
+[...new Set(DATA.items.map(i => i.commune))].sort((a,b)=>a.localeCompare(b,'fr')).forEach(c => {
+  const o = document.createElement('option'); o.value = c;
+  o.textContent = `${c} (${DATA.items.filter(i=>i.commune===c).length})`; $('commune').append(o);
+});
+
+function filtered(){
+  const q = $('q').value.trim().toLowerCase(), c = $('commune').value, s = statusFilter;
+  const pmin = +$('pmin').value || 0, pmax = +$('pmax').value || Infinity, smin = +$('smin').value || 0;
+  const list = DATA.items.filter(i => {
+    const x = state[i.id] || {};
+    if (q && !`${i.commune} ${i.communeAr} ${i.seller} ${i.id} ${i.type} ${x.note||''}`.toLowerCase().includes(q)) return false;
+    if (c && i.commune !== c) return false;
+    if (i.price == null ? (pmin || pmax < Infinity) : (i.price < pmin || i.price > pmax)) return false;
+    if (smin && (i.surface ?? 0) < smin) return false;
+    if (s === 'fav' && !x.fav) return false;
+    if (s === 'contacted' && !x.contacted) return false;
+    if (s === 'notcontacted' && (x.contacted || x.out)) return false;
+    if (s === 'visited' && !x.visited) return false;
+    if (s === 'verify' && !i.verify) return false;
+    if (s === 'hideout' && x.out) return false;
+    return true;
+  });
+  const [k, d] = $('sort').value.split('-');
+  if (k === 'recent') list.sort((a,b) => b.id - a.id);
+  else list.sort((a,b) => {
+    if (a[k] == null) return 1; if (b[k] == null) return -1;
+    return (a[k] - b[k]) * (d === 'desc' ? -1 : 1);
+  });
+  return list;
+}
+
+function kpis(){
+  const all = DATA.items, cnt = k => all.filter(i => (state[i.id]||{})[k]).length;
+  const prices = all.map(i=>i.price).filter(Boolean).sort((a,b)=>a-b);
+  const med = prices.length ? prices[Math.floor(prices.length/2)] : null;
+  const items = [[all.length,'Annonces'],[fmt(med)+' DA','Loyer médian'],[cnt('contacted'),'Contactés'],[cnt('replied'),'Ont répondu'],[cnt('fav'),'Favoris'],[cnt('visited'),'Visités']];
+  $('kpis').innerHTML = items.map(([v,l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+}
+
+function card(i){
+  const x = state[i.id] || {};
+  const bg = i.img ? `style="background-image:url('${esc(i.img)}')"` : '';
+  const right = i.verify ? '<span class="tag verify">À vérifier</span>' : (x.fav ? '<span class="tag favtag">★ Favori</span>' : '');
+  return `<article class="card${x.fav?' fav':''}${x.out?' out':''}" data-id="${i.id}">
+    <a class="media" href="${esc(i.url)}" target="_blank" rel="noopener" ${bg}>
+      ${i.img?'':'<span class="ph">Pas de photo</span>'}
+      <span class="tag type">${esc(i.type)}</span>${right}
+      <span class="ov"><span class="price">${i.price!=null?fmt(i.price)+' DA':'Prix ?'}<small>${esc(i.priceRaw)}${i.price!=null?' · par mois':''}</small></span>
+      <span class="surf">${i.surface?i.surface+' m²':'— m²'}</span></span>
+    </a>
+    <div class="body">
+      <div class="loc"><span>${esc(i.commune)}</span><span class="ar">${i.communeAr!==i.commune?esc(i.communeAr):''}</span></div>
+      <div class="facts"><span class="fact">Prix/m² <b>${i.pm2?fmt(i.pm2)+' DA':'—'}</b></span><span class="fact">N° <b>${i.id}</b></span></div>
+      <div class="seller" title="${esc(i.seller)}">${esc(i.seller||'Particulier / non indiqué')}</div>
+      ${i.flags.length?`<div class="flags">⚠ ${i.flags.map(esc).join(' · ')}</div>`:''}
+      <a class="open" href="${esc(i.url)}" target="_blank" rel="noopener">Voir l'annonce sur Ouedkniss ↗</a>
+    </div>
+    <div class="track">
+      <div class="chips">${STATUS.map(([k,l])=>`<label class="chip ${k}"><input type="checkbox" data-k="${k}" ${x[k]?'checked':''}><span>${l}</span></label>`).join('')}</div>
+      <textarea data-k="note" placeholder="Notes : contact, téléphone, visite, impressions…">${esc(x.note||'')}</textarea>
+    </div>
+  </article>`;
+}
+
+function render(){
+  const list = filtered();
+  $('grid').innerHTML = list.length ? list.map(card).join('') : '<div class="empty">Aucune annonce ne correspond aux filtres.</div>';
+  $('count').textContent = `${list.length} annonce${list.length>1?'s':''} affichée${list.length>1?'s':''} sur ${DATA.items.length}`;
+  kpis();
+}
+
+$('grid').addEventListener('change', e => {
+  const el = e.target, id = el.closest('.card')?.dataset.id;
+  if (id && el.type === 'checkbox') { st(id)[el.dataset.k] = el.checked; save(); render(); }
+});
+$('grid').addEventListener('input', e => {
+  const el = e.target, id = el.closest('.card')?.dataset.id;
+  if (id && el.tagName === 'TEXTAREA') { st(id).note = el.value; save(); }
+});
+['q','commune','pmin','pmax','smin','sort'].forEach(id => $(id).addEventListener('input', render));
+$('seg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  statusFilter = b.dataset.s; [...$('seg').children].forEach(x => x.classList.toggle('on', x === b)); render();
+});
+$('reset').onclick = () => {
+  ['q','commune','pmin','pmax','smin'].forEach(id => $(id).value=''); $('sort').value='price-asc';
+  statusFilter=''; [...$('seg').children].forEach((x,n) => x.classList.toggle('on', n===0)); render();
+};
+$('csv').onclick = () => {
+  const head = ['N° annonce','Type','Commune','Commune (ar)','Loyer DA/mois','Prix affiché','Surface m²','Prix/m²','Annonceur','Lien','À vérifier','Contacté','A répondu','Favori','Visité','Écarté','Notes'];
+  const q = v => `"${String(v ?? '').replace(/"/g,'""')}"`;
+  const lines = filtered().map(i => { const x = state[i.id]||{}; return [i.id,i.type,i.commune,i.communeAr,i.price,i.priceRaw,i.surface,i.pm2,i.seller,i.url,i.verify?'oui':'',x.contacted?'oui':'',x.replied?'oui':'',x.fav?'oui':'',x.visited?'oui':'',x.out?'oui':'',x.note].map(q).join(';'); });
+  const blob = new Blob(['﻿' + [head.map(q).join(';'), ...lines].join('\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (DATA.key||'ouedkniss') + '-suivi.csv'; a.click();
+};
+render();
+</script>
+</body>
+</html>
